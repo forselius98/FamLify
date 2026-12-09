@@ -1,9 +1,13 @@
 # FamLify
 
 ## Wireframes
-### Computer 
-![Landing page of FamLify](Overview.png)
-![FamilyCalender page](FamilyCalender.png)
-![alt text](AssigmentBoard.png)
+
+### Computer
+
+![Landing page of FamLify](Images/Overview.png)
+![FamilyCalender page](Images/FamilyCalender.png)
+![Assigment board view](Images/AssigmentBoard.png)
+
 ### Mobile
-![Mobile view for the landing page](OverviewMobile.png)![Mobile view for the calender](FamilyCalenderMobile.png)![Mobile view for the assigments](AssigmentBoardMobile.png)
+
+![Mobile view for the landing page](Images/OverviewMobile.png)![Mobile view for the calender](Images/FamilyCalenderMobile.png)![Mobile view for the assigments](Images/AssigmentBoardMobile.png)
