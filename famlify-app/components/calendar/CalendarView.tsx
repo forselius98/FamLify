@@ -3,19 +3,6 @@
 import { useState } from "react";
 import ParentSidebar from "../parent/ParentSidebar";
 
-// Helper function: get the Monday of a given week
-function getMonday(date: Date) {
-  const monday = new Date(date);
-  monday.setHours(0, 0, 0, 0);
-
-  const day = monday.getDay();
-  const difference = day === 0 ? -6 : 1 - day;
-
-  monday.setDate(monday.getDate() + difference);
-
-  return monday;
-}
-
 // function: add days to a date
 function addDays(date: Date, amount: number) {
   const result = new Date(date);
@@ -53,6 +40,18 @@ const activities = [
     color: "bg-[#E7F3ED]",
   },
 ];
+
+function getMonday(date: Date) {
+  const monday = new Date(date);
+  monday.setHours(0, 0, 0, 0);
+
+  const day = monday.getDay();
+  const difference = day === 0 ? -6 : 1 - day;
+
+  monday.setDate(monday.getDate() + difference);
+
+  return monday;
+}
 
 export default function CalendarView() {
   const [weekStart, setWeekStart] = useState(() => getMonday(new Date()));
