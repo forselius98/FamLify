@@ -10,37 +10,6 @@ function addDays(date: Date, amount: number) {
   return result;
 }
 
-const activities = [
-  {
-    title: "Football practice",
-    time: "16:00",
-    person: "Child 1",
-    day: 0,
-    color: "bg-[#E7F3ED]",
-  },
-  {
-    title: "Doctor appointment",
-    time: "10:30",
-    person: "Parent",
-    day: 2,
-    color: "bg-[#EDE9F7]",
-  },
-  {
-    title: "Piano lesson",
-    time: "17:00",
-    person: "Child 2",
-    day: 3,
-    color: "bg-[#FCEEDC]",
-  },
-  {
-    title: "Family dinner",
-    time: "18:00",
-    person: "Everyone",
-    day: 5,
-    color: "bg-[#E7F3ED]",
-  },
-];
-
 function getMonday(date: Date) {
   const monday = new Date(date);
   monday.setHours(0, 0, 0, 0);
@@ -53,10 +22,68 @@ function getMonday(date: Date) {
   return monday;
 }
 
+type Activity = {
+  title: string;
+  time: string;
+  person: string;
+  day: number;
+  color: string;
+};
+
 export default function CalendarView() {
-  const [weekStart, setWeekStart] = useState(() => getMonday(new Date()));
+  const [activities, setActivities] = useState<Activity[]>(() => {
+    if (typeof window === "undefined") {
+      return [
+        {
+          title: "Football practice",
+          time: "16:00",
+          person: "Child 1",
+          day: 0,
+          color: "bg-[#E7F3ED]",
+        },
+        {
+          title: "Doctor appointment",
+          time: "10:30",
+          person: "Parent",
+          day: 2,
+          color: "bg-[#EDE9F7]",
+        },
+        {
+          title: "Piano lesson",
+          time: "17:00",
+          person: "Child 2",
+          day: 3,
+          color: "bg-[#FCEEDC]",
+        },
+        {
+          title: "Family dinner",
+          time: "18:00",
+          person: "Everyone",
+          day: 5,
+          color: "bg-[#E7F3ED]",
+        },
+      ];
+    }
+
+    try {
+      const savedActivities = localStorage.getItem("famlify-activities");
+      return savedActivities ? (JSON.parse(savedActivities) as Activity[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [weekStart, setWeekStart] = useState<Date>(() => getMonday(new Date()));
 
   const [selectedDay, setSelectedDay] = useState((new Date().getDay() + 6) % 7);
+
+  const [selectedMember, setSelectedMember] = useState("All");
+
+  const [showEventForm, setShowEventForm] = useState(false);
+
+  const [newEventTitle, setNewEventTitle] = useState("");
+  const [newEventTime, setEventTime] = useState("12:00");
+  const [newEventPerson, setEventPerson] = useState("Parent");
 
   // Generate seven days of the selected week
   const weekDays = Array.from({ length: 7 }, (_, index) => {
@@ -96,8 +123,30 @@ export default function CalendarView() {
     setSelectedDay((today.getDay() + 6) % 7);
   }
 
+  function addEvent() {
+    if (!newEventTitle.trim()) return;
+
+    const newEvent: Activity = {
+      title: newEventTitle,
+      time: newEventTime,
+      person: newEventPerson,
+      day: selectedDay,
+      color: "bg-[#EDE9F7]",
+    };
+
+    setActivities((current: Activity[]) => [...current, newEvent]);
+    setNewEventTitle("");
+    setEventTime("12:00");
+    setEventPerson("Parent");
+    setShowEventForm(false);
+  }
+
   const selectedActivities = activities.filter(
-    (activity) => activity.day === selectedDay,
+    (activity: Activity) =>
+      activity.day === selectedDay &&
+      (selectedMember === "All" ||
+        activity.person === selectedMember ||
+        activity.person === "Everyone"),
   );
 
   return (
@@ -118,6 +167,22 @@ export default function CalendarView() {
             Keep track of everything happening in your family.
           </p>
         </header>
+
+        <div className="flex flex-wrap gap-2 mb-6">
+          {["All", "Parent", "Child 1", "Child 2"].map((member) => (
+            <button
+              key={member}
+              onClick={() => setSelectedMember(member)}
+              className={`px-4 py-2 rounded-xl text-sm font-medium ${
+                selectedMember === member
+                  ? "bg-[#8B7DBE] text-white"
+                  : "bg-white text-[#667085] border border-[#EAE7EF]"
+              }`}
+            >
+              {member === "All" ? "All family members" : member}
+            </button>
+          ))}
+        </div>
 
         {/* Week overview */}
         <section className="bg-white rounded-2xl border border-[#EAE7EF] p-5 md:p-6">
@@ -176,6 +241,67 @@ export default function CalendarView() {
           </div>
         </section>
 
+        {/** Create event button */}
+        <div className="flex justify-end mb-4">
+          <button
+            onClick={() => setShowEventForm(true)}
+            className="px-5 py-3 rounded-xl bg-[#8B7DBE] text-white font-medium hover:bg-[#7667A8]"
+          >
+            + Create event
+          </button>
+        </div>
+
+        {showEventForm && (
+          <div className="bg-white rounded-2xl border border-[#EAE7EF] p-6 mb-6">
+            <h2 className="text-lg font-semibold text-[#344054] mb-4">
+              Create new event
+            </h2>
+
+            <div className="space-y-4">
+              <input
+                type="text"
+                placeholder="Event title"
+                value={newEventTitle}
+                onChange={(e) => setNewEventTitle(e.target.value)}
+                className="w-full border border-[#EAE7EF] rounded-xl p-3"
+              />
+
+              <input
+                type="time"
+                value={newEventTime}
+                onChange={(e) => setEventTime(e.target.value)}
+                className="w-full border border-[#EAE7EF] rounded-xl p-3"
+              />
+
+              <select
+                value={newEventPerson}
+                onChange={(e) => setEventPerson(e.target.value)}
+                className="w-full border border-[#EAE7EF] rounded"
+              >
+                <option value="Parent">Parent</option>
+                <option value="Child 1">Child 1</option>
+                <option value="Child 2">Child 2</option>
+                <option value="Everyone">Everyone</option>
+              </select>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={addEvent}
+                  className="px-5 py-3 rounded-xl bg-[#8B7DBE] text-white font-medium"
+                >
+                  Save event
+                </button>
+
+                <button
+                  onClick={() => setShowEventForm(false)}
+                  className="px-5 py-3 rounded-xl bg-[#F8F7F4] text-[#667085]"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
         {/* Activities */}
         <section className="mt-8">
           <h2 className="text-lg font-semibold text-[#344054] mb-4">
