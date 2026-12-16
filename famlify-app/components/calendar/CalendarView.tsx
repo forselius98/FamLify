@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ParentSidebar from "../parent/ParentSidebar";
 
 // function: add days to a date
@@ -21,69 +21,94 @@ function getMonday(date: Date) {
 
   return monday;
 }
+type FamilyMember = "Parent" | "Child 1" | "Child 2" | "Everyone";
 
 type Activity = {
   title: string;
   time: string;
-  person: string;
+  person: FamilyMember;
   day: number;
   color: string;
 };
 
 export default function CalendarView() {
-  const [activities, setActivities] = useState<Activity[]>(() => {
-    if (typeof window === "undefined") {
-      return [
-        {
-          title: "Football practice",
-          time: "16:00",
-          person: "Child 1",
-          day: 0,
-          color: "bg-[#E7F3ED]",
-        },
-        {
-          title: "Doctor appointment",
-          time: "10:30",
-          person: "Parent",
-          day: 2,
-          color: "bg-[#EDE9F7]",
-        },
-        {
-          title: "Piano lesson",
-          time: "17:00",
-          person: "Child 2",
-          day: 3,
-          color: "bg-[#FCEEDC]",
-        },
-        {
-          title: "Family dinner",
-          time: "18:00",
-          person: "Everyone",
-          day: 5,
-          color: "bg-[#E7F3ED]",
-        },
-      ];
-    }
+  const [activities, setActivities] = useState<Activity[]>([
+    {
+      title: "Football practice",
+      time: "16:00",
+      person: "Child 1",
+      day: 0,
+      color: "bg-[#E7F3ED]",
+    },
+    {
+      title: "Doctor appointment",
+      time: "10:30",
+      person: "Parent",
+      day: 2,
+      color: "bg-[#EDE9F7]",
+    },
+    {
+      title: "Piano lesson",
+      time: "17:00",
+      person: "Child 2",
+      day: 3,
+      color: "bg-[#FCEEDC]",
+    },
+    {
+      title: "Family dinner",
+      time: "18:00",
+      person: "Everyone",
+      day: 5,
+      color: "bg-[#E7F3ED]",
+    },
+  ]);
 
-    try {
-      const savedActivities = localStorage.getItem("famlify-activities");
-      return savedActivities ? (JSON.parse(savedActivities) as Activity[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [weekStart, setWeekStart] = useState<Date>(new Date(2026, 0, 5));
 
-  const [weekStart, setWeekStart] = useState<Date>(() => getMonday(new Date()));
+  const [selectedDay, setSelectedDay] = useState(0);
 
-  const [selectedDay, setSelectedDay] = useState((new Date().getDay() + 6) % 7);
-
-  const [selectedMember, setSelectedMember] = useState("All");
-
-  const [showEventForm, setShowEventForm] = useState(false);
+  const [selectedMember, setSelectedMember] = useState<"All" | FamilyMember>(
+    "All",
+  );
+  const [showEventForm, setShowEventForm] = useState<boolean>(false);
 
   const [newEventTitle, setNewEventTitle] = useState("");
   const [newEventTime, setEventTime] = useState("12:00");
-  const [newEventPerson, setEventPerson] = useState("Parent");
+  const [newEventPerson, setEventPerson] = useState<FamilyMember>("Parent");
+
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  // Set current week and day
+  useEffect(() => {
+    const today = new Date();
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setWeekStart(getMonday(today));
+    setSelectedDay((today.getDay() + 6) % 7);
+  }, []);
+
+  // Load saved activities from localStorage
+  useEffect(() => {
+    try {
+      const savedActivities = localStorage.getItem("famlify-activities");
+
+      if (savedActivities) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setActivities(JSON.parse(savedActivities) as Activity[]);
+      }
+    } catch {
+      console.error("Could not load saved activities");
+    }
+
+    setIsLoaded(true);
+  }, []);
+
+  // Save activities to localStorage
+  useEffect(() => {
+    if (!isLoaded) return;
+
+    localStorage.setItem("famlify-activities", JSON.stringify(activities));
+  }, [activities, isLoaded]);
 
   // Generate seven days of the selected week
   const weekDays = Array.from({ length: 7 }, (_, index) => {
@@ -169,7 +194,7 @@ export default function CalendarView() {
         </header>
 
         <div className="flex flex-wrap gap-2 mb-6">
-          {["All", "Parent", "Child 1", "Child 2"].map((member) => (
+          {(["All", "Parent", "Child 1", "Child 2"] as const).map((member) => (
             <button
               key={member}
               onClick={() => setSelectedMember(member)}
@@ -275,7 +300,7 @@ export default function CalendarView() {
 
               <select
                 value={newEventPerson}
-                onChange={(e) => setEventPerson(e.target.value)}
+                onChange={(e) => setEventPerson(e.target.value as FamilyMember)}
                 className="w-full border border-[#EAE7EF] rounded"
               >
                 <option value="Parent">Parent</option>
