@@ -3,5 +3,5 @@ export type Task = {
     title: string;
     assignedTo: string;
     points: number;
-    status: "pending" | "completed" | "Approved";
+    status: "pending" | "completed" | "approved";
 }

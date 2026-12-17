@@ -49,6 +49,17 @@ export default function TaskApproval() {
     setPoints("10");
     setShowForm(false);
   }
+
+  //Approvel from parent function
+  function handleApproveTask(taskId: number) {
+    const updatedTasks = tasks.map((task) =>
+      task.id === taskId ? { ...task, status: "approved" as const } : task,
+    );
+
+    setTasks(updatedTasks);
+    saveTasks(updatedTasks);
+  }
+
   return (
     <section className="mt-10">
       <div className="flex items-center justify-between mb-4">
@@ -130,9 +141,29 @@ export default function TaskApproval() {
                   {task.assignedTo} · {task.points} points
                 </p>
               </div>
-              <span className="rounded-full bg-[#F8F7F4] px-3 py-1 text-sm text-[#667085]">
-                Pending
-              </span>
+              {task.status === "pending" && (
+                <span className="rounded-full bg-[#F8F7F4] px-3 py-1 text-sm text-[#667085]">
+                  Pending
+                </span>
+              )}
+
+              {task.status === "completed" && (
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-green-600">Completed</span>
+                  <button
+                    onClick={() => handleApproveTask(task.id)}
+                    className="rounded-xl bg-[#8B7DBE] px-3 py-2 text-sm text-white hover:bg-[#7869AA]"
+                  >
+                    Approve
+                  </button>
+                </div>
+              )}
+
+              {task.status === "approved" && (
+                <span className="text-sm font-medium text-green-600">
+                  Approved
+                </span>
+              )}
             </div>
           ))}
         </div>
