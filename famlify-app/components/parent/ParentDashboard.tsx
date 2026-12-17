@@ -1,3 +1,4 @@
+import TaskApproval from "./TaskApproval";
 import ParentSidebar from "./ParentSidebar";
 
 export default function ParentDashboard() {
@@ -89,6 +90,7 @@ export default function ParentDashboard() {
             ))}
           </div>
         </section>
+        <TaskApproval />
       </main>
     </div>
   );

@@ -1,0 +1,108 @@
+"use client";
+
+import { useState } from "react";
+
+type Task = {
+  id: number;
+  title: string;
+  assignedTo: string;
+  points: number;
+};
+
+export default function TaskApproval() {
+  const [showForm, setShowForm] = useState(false);
+  const [taskName, setTaskName] = useState("");
+  const [assignedTo, setAssingnedTo] = useState("Child 1");
+  const [points, setPoints] = useState("10");
+  const [tasks, setTasks] = useState<Task[]>([]);
+
+  return (
+    <section className="mt-10">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-lg font-semibold text-[#344054]">Manage Tasks</h2>
+
+        <button
+          onClick={() => setShowForm(!showForm)}
+          className="rounded-xl bg-[#8B7DBE] px-4 py-2 text-sm font-medium text-white hover:bg-[#7869AA]"
+        >
+          + Add task
+        </button>
+      </div>
+      {showForm && (
+        <form className="mb-5 rounded-2xl border border-[#EAE7EF] bg-white p-5 space-y-4">
+          <div>
+            <label className="mb-1 block text-sm font-medium text-[#344054]">
+              Task name
+            </label>
+            <input
+              value={taskName}
+              onChange={(e) => setTaskName(e.target.value)}
+              placeholder="Enter task name"
+              className="w-full rounded-xl border border-[#EAE7EF] p-3 text-sm"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-[#344054]">
+              Assign to
+            </label>
+            <select
+              value={assignedTo}
+              onChange={(e) => setAssingnedTo(e.target.value)}
+              className="w-full rounded-xl border border-[#EAE7EF] p-3 text-sm"
+            >
+              <option>Child 1</option>
+              <option>Child 2</option>
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-[#344054]">
+              Points
+            </label>
+            <input
+              type="number"
+              min="1"
+              value={points}
+              onChange={(e) => setPoints(e.target.value)}
+              className="w-full rounded-xl border border-[#EAE7EF]"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowForm(false)}
+            className="rounded-xl bg-[#8B7DBE] px-5 py-2 text-sm font-medium text-white"
+          >
+            Close
+          </button>
+        </form>
+      )}
+
+      {tasks.length > 0 && (
+        <div className="mb-5 space-y-3">
+          {tasks.map((task) => (
+            <div
+              key={task.id}
+              className="flex items-center justify-between rounded-xl border border-[#EAE7EF] bg-white p-4"
+            >
+              <div>
+                <p className="font-medium text-[#344054]">{task.title}</p>
+                <p className="text-sm text-[#667085]">
+                  {task.assignedTo} · {task.points} points
+                </p>
+              </div>
+              <span className="rounded-full bg-[#F8F7F4] px-3 py-1 text-sm text-[#667085]">
+                Pending
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="rounded-2xl border border-[#EAE7EF] bg-white p-5">
+        <p className="text-sm text-[#667085]">
+          Create and assign tasks to your family members.
+        </p>
+      </div>
+    </section>
+  );
+}

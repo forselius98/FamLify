@@ -8,7 +8,7 @@ export default function ChildCalendar() {
     <div className="md:flex">
       <ChildSidebar />
       <div className="flex-1">
-        <CalendarView />
+        <CalendarView role="child" />
       </div>
     </div>
   );

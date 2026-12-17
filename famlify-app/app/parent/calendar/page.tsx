@@ -1,5 +1,5 @@
 import CalendarView from "@/components/calendar/CalendarView";
 
 export default function ParentCalendarPage() {
-  return <CalendarView />;
+  return <CalendarView role="parent" />;
 }

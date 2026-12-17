@@ -30,8 +30,10 @@ type Activity = {
   day: number;
   color: string;
 };
-
-export default function CalendarView() {
+type CalendarViewProps = {
+  role?: "parent" | "child";
+};
+export default function CalendarView({ role }: CalendarViewProps) {
   const [activities, setActivities] = useState<Activity[]>([
     {
       title: "Football practice",
@@ -176,8 +178,7 @@ export default function CalendarView() {
 
   return (
     <div className="min-h-screen bg-[#F8F7F4] md:flex">
-      <ParentSidebar />
-
+      {role === "parent" && <ParentSidebar />}
       <main className="flex-1 p-6 md:p-10">
         <header className="mb-8">
           <p className="text-sm text-[#8B7DBE] font-medium">
