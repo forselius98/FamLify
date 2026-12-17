@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Task } from "@/types";
-import { getTasks } from "@/lib/storage";
+import { getTasks, saveTasks } from "@/lib/storage";
 
 export default function ChildTaskList() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -10,7 +10,13 @@ export default function ChildTaskList() {
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
-      setTasks(getTasks());
+      const savedTasks = getTasks().map((task) => ({
+        ...task,
+        status: task.status ?? "pending",
+      }));
+
+      setTasks(savedTasks);
+      saveTasks(savedTasks);
       setIsLoaded(true);
     }, 0);
 
@@ -18,6 +24,15 @@ export default function ChildTaskList() {
   }, []);
 
   const childTasks = tasks.filter((task) => task.assignedTo === "Child 1");
+
+  function handleCompleteTask(taskId: number) {
+    const updatedTasks = tasks.map((task) =>
+      task.id === taskId ? { ...task, status: "completed" as const } : task,
+    );
+
+    setTasks(updatedTasks);
+    saveTasks(updatedTasks);
+  }
 
   if (!isLoaded) return null;
 
@@ -38,6 +53,20 @@ export default function ChildTaskList() {
             >
               <h3 className="font-medium text-[#344054]">{task.title}</h3>
               <p className="mt-1 text-sm text-gray-500">{task.points} points</p>
+              {task.status === "pending" && (
+                <button
+                  onClick={() => handleCompleteTask(task.id)}
+                  className="mt-3 rounded-xl bg-[#8B7DBE] px-4 py-2 text-sm font-medium text-white hover:bg-[#7869AA]"
+                >
+                  Mark as completed
+                </button>
+              )}
+
+              {task.status === "completed" && (
+                <span className="mt-3 inline-block text-sm font-medium text-green-600">
+                  Waiting for parent approval
+                </span>
+              )}
             </div>
           ))}
         </div>

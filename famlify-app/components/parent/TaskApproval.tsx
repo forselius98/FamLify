@@ -40,6 +40,7 @@ export default function TaskApproval() {
       title: taskName.trim(),
       assignedTo,
       points: Number(points),
+      status: "pending",
     };
 
     setTasks((current) => [...current, newTask]);
