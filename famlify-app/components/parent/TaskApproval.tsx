@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { getTasks, saveTasks } from "@/lib/storage";
 import { useState } from "react";
 import type { Task } from "@/types";
 
@@ -9,6 +11,25 @@ export default function TaskApproval() {
   const [assignedTo, setAssingnedTo] = useState("Child 1");
   const [points, setPoints] = useState("10");
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    const savedTasks = getTasks();
+
+    const timeout = window.setTimeout(() => {
+      setTasks(savedTasks);
+      setIsLoaded(true);
+    }, 0);
+
+    return () => window.clearTimeout(timeout);
+  }, []);
+
+  // Save tasks
+  useEffect(() => {
+    if (!isLoaded) return;
+
+    saveTasks(tasks);
+  }, [tasks, isLoaded]);
 
   //Create new tasks
   function handleAddTask() {
