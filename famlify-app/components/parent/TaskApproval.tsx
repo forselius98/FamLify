@@ -1,13 +1,7 @@
 "use client";
 
 import { useState } from "react";
-
-type Task = {
-  id: number;
-  title: string;
-  assignedTo: string;
-  points: number;
-};
+import type { Task } from "@/types";
 
 export default function TaskApproval() {
   const [showForm, setShowForm] = useState(false);
@@ -16,6 +10,23 @@ export default function TaskApproval() {
   const [points, setPoints] = useState("10");
   const [tasks, setTasks] = useState<Task[]>([]);
 
+  //Create new tasks
+  function handleAddTask() {
+    if (!taskName.trim() || Number(points) <= 0) return;
+
+    const newTask: Task = {
+      id: Date.now(),
+      title: taskName.trim(),
+      assignedTo,
+      points: Number(points),
+    };
+
+    setTasks((current) => [...current, newTask]);
+    setTaskName("");
+    setAssingnedTo("Child 1");
+    setPoints("10");
+    setShowForm(false);
+  }
   return (
     <section className="mt-10">
       <div className="flex items-center justify-between mb-4">
@@ -73,6 +84,13 @@ export default function TaskApproval() {
             className="rounded-xl bg-[#8B7DBE] px-5 py-2 text-sm font-medium text-white"
           >
             Close
+          </button>
+          <button
+            type="button"
+            onClick={handleAddTask}
+            className="rounded-xl bg-[#8B7DBE] px-5 py-2 text-sm font-medium text-white"
+          >
+            Create task
           </button>
         </form>
       )}
