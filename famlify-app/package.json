@@ -9,9 +9,12 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.8",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "viem": "^2.58.14",
+    "wagmi": "^3.7.12"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
