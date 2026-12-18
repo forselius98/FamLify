@@ -1,11 +1,33 @@
 "use client";
 
 import { useAccount, useConnect, useDisconnect } from "wagmi";
+import { useSyncExternalStore } from "react";
 
+const emptySubscribe = () => () => {};
+
+function useMounted() {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+}
 export default function WalletConnect() {
   const { address, isConnected, chain } = useAccount();
   const { connect, connectors, isPending } = useConnect();
   const { disconnect } = useDisconnect();
+  const mounted = useMounted();
+
+  if (!mounted) {
+    return (
+      <button
+        disabled
+        className="rounded-xl bg-[#8B7DBE] px-5 py-3 text-sm font-medium text-white"
+      >
+        Loading wallet...
+      </button>
+    );
+  }
 
   if (isConnected) {
     return (

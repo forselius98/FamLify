@@ -1,3 +1,4 @@
+import WalletConnect from "../wallet/WalletConnect";
 import TaskApproval from "./TaskApproval";
 import ParentSidebar from "./ParentSidebar";
 
@@ -20,6 +21,10 @@ export default function ParentDashboard() {
             Here`s what`s happening with your family today.
           </p>
         </header>
+
+        <div className="mb-8">
+          <WalletConnect />
+        </div>
 
         {/* Family overview */}
         <section>

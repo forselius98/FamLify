@@ -1,17 +1,23 @@
 "use client";
-
+import { useAccount, usePublicClient, useWriteContract } from "wagmi";
+import { keccak256, stringToHex } from "viem";
+import { FAMILY_POINTS_ADDRESS, FAMILY_POINTS_ABI } from "@/lib/familyPoints";
 import { useEffect } from "react";
 import { getTasks, saveTasks } from "@/lib/storage";
 import { useState } from "react";
 import type { Task } from "@/types";
 
 export default function TaskApproval() {
+  const { address, isConnected, chainId } = useAccount();
+  const publicClient = usePublicClient();
+  const { writeContractAsync, isPending } = useWriteContract();
   const [showForm, setShowForm] = useState(false);
   const [taskName, setTaskName] = useState("");
   const [assignedTo, setAssingnedTo] = useState("Child 1");
   const [points, setPoints] = useState("10");
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isApproving, setIsApproving] = useState(false);
 
   useEffect(() => {
     const savedTasks = getTasks();
@@ -51,13 +57,51 @@ export default function TaskApproval() {
   }
 
   //Approvel from parent function
-  function handleApproveTask(taskId: number) {
-    const updatedTasks = tasks.map((task) =>
-      task.id === taskId ? { ...task, status: "approved" as const } : task,
-    );
+  async function handleApproveTask(taskId: number) {
+    const task = tasks.find((item) => item.id === taskId);
 
-    setTasks(updatedTasks);
-    saveTasks(updatedTasks);
+    if (!task || !address || !isConnected) {
+      alert("Connect your wallet first.");
+      return;
+    }
+
+    if (chainId !== 11155111) {
+      alert("Please connect to Sepolia.");
+      return;
+    }
+
+    if (!publicClient) return;
+
+    try {
+      setIsApproving(true);
+
+      const childId = keccak256(stringToHex(task.assignedTo));
+
+      const hash = await writeContractAsync({
+        address: FAMILY_POINTS_ADDRESS,
+        abi: FAMILY_POINTS_ABI,
+        functionName: "awardPoints",
+        args: [childId, BigInt(task.points)],
+      });
+
+      const receipt = await publicClient.waitForTransactionReceipt({ hash });
+
+      if (receipt.status !== "success") {
+        throw new Error("Transaction failed.");
+      }
+
+      const updatedTasks = tasks.map((item) =>
+        item.id === taskId ? { ...item, status: "approved" as const } : item,
+      );
+
+      setTasks(updatedTasks);
+      saveTasks(updatedTasks);
+    } catch (error) {
+      console.error("Failed to award points:", error);
+      alert("Could not award points. Please try again.");
+    } finally {
+      setIsApproving(false);
+    }
   }
 
   return (
@@ -151,10 +195,11 @@ export default function TaskApproval() {
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-green-600">Completed</span>
                   <button
+                    disabled={isApproving || isPending}
                     onClick={() => handleApproveTask(task.id)}
                     className="rounded-xl bg-[#8B7DBE] px-3 py-2 text-sm text-white hover:bg-[#7869AA]"
                   >
-                    Approve
+                    {isApproving ? "Processing..." : "Approve"}
                   </button>
                 </div>
               )}
