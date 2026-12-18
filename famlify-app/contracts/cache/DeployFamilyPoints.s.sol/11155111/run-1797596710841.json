@@ -1,0 +1,8 @@
+{
+  "transactions": [
+    {
+      "rpc": "https://eth-sepolia.g.alchemy.com/v2/alch_30twtd6VrkpadXDP0aoyD"
+    }
+  ],
+  "recovery_generation": "0x2f9d8a6ca060ba032b2724f65522caac1b7e3c433235ac9a876e2caafe5c8496"
+}

@@ -2,6 +2,7 @@
 src = "src"
 out = "out"
 libs = ["lib"]
+gas_limit = 3000000
 
 solc_version = "0.8.37"
 optimizer = true
