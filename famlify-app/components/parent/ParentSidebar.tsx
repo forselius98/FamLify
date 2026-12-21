@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const navigation = [
-  { label: "Owerview", href: "/parent", Icon: "⌂" },
+  { label: "Overview", href: "/parent", Icon: "⌂" },
   { label: "Family Calendar", href: "/parent/calendar", Icon: "🗓️" },
   { label: "Tasks", href: "/parent#tasks", Icon: "✓" },
 ];

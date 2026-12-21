@@ -12,7 +12,7 @@ export default function ParentAccessGuard({
   children: ReactNode;
 }) {
   const router = useRouter();
-  const { address, isConnected, chain } = useAccount();
+  const { address, isConnected, chain, status } = useAccount();
 
   const parentRole = keccak256(stringToHex("PARENT_ROLE"));
 
@@ -31,6 +31,10 @@ export default function ParentAccessGuard({
   });
 
   useEffect(() => {
+    if (status === "connecting" || status === "reconnecting") {
+      return;
+    }
+
     if (!isConnected || chain?.id !== 11155111) {
       router.replace("/parent/login");
       return;
@@ -39,9 +43,18 @@ export default function ParentAccessGuard({
     if (!isLoading && (isError || isAuthorizedParent === false)) {
       router.replace("/parent/login");
     }
-  }, [isConnected, chain, isLoading, isError, isAuthorizedParent, router]);
+  }, [
+    status,
+    isConnected,
+    chain,
+    isLoading,
+    isError,
+    isAuthorizedParent,
+    router,
+  ]);
 
   if (
+    status !== "connected" ||
     !isConnected ||
     chain?.id !== 11155111 ||
     isLoading ||
