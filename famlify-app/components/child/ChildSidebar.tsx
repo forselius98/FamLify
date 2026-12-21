@@ -38,7 +38,7 @@ export default function ChildSidebar() {
         {navigation.map((item) => (
           <Link
             key={item.href}
-            href={item.href}
+            href={`${item.href}?child=${encodeURIComponent(selectedChild)}`}
             className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium ${
               pathname === item.href
                 ? "bg-[#EDE9F7] text-[#8B7BB5]"

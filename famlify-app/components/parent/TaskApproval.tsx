@@ -118,7 +118,7 @@ export default function TaskApproval() {
   const approvedTasks = tasks.filter((task) => task.status === "approved");
 
   return (
-    <section className="mt-10">
+    <section id="tasks" className="mt-10">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold text-[#344054]">Manage Tasks</h2>
 

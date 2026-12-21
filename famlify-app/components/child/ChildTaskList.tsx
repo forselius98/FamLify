@@ -27,7 +27,9 @@ export default function ChildTaskList({
     return () => window.clearTimeout(timeout);
   }, []);
 
-  const childTasks = tasks.filter((task) => task.assignedTo === selectedChild);
+  const childTasks = tasks
+    .filter((task) => task.assignedTo === selectedChild)
+    .sort((a, b) => b.id - a.id);
 
   function handleCompleteTask(taskId: number) {
     const updatedTasks = tasks.map((task) =>

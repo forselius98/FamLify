@@ -71,6 +71,26 @@ export default function ParentDashboard() {
     (activity) => activity.day === (new Date().getDay() + 6) % 7,
   ).length;
 
+  useEffect(() => {
+    const scrollToTasks = () => {
+      if (window.location.hash === "#tasks") {
+        window.setTimeout(() => {
+          document.getElementById("tasks")?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        }, 150);
+      }
+    };
+
+    scrollToTasks();
+    window.addEventListener("hashchange", scrollToTasks);
+
+    return () => {
+      window.removeEventListener("hashchange", scrollToTasks);
+    };
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#F8F7F4] md:flex">
       <ParentSidebar />
