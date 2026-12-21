@@ -1,5 +1,10 @@
-import ChildCalender from "@/components/child/ChildCalendar";
+import { Suspense } from "react";
+import ChildCalendar from "@/components/child/ChildCalendar";
 
 export default function ChildCalendarPage() {
-  return <ChildCalender />;
+  return (
+    <Suspense fallback={<div className="p-6">Loading...</div>}>
+      <ChildCalendar />
+    </Suspense>
+  );
 }

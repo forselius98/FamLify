@@ -4,7 +4,11 @@ import { useEffect, useState } from "react";
 import type { Task } from "@/types";
 import { getTasks, saveTasks } from "@/lib/storage";
 
-export default function ChildTaskList() {
+export default function ChildTaskList({
+  selectedChild,
+}: {
+  selectedChild: string;
+}) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -23,7 +27,7 @@ export default function ChildTaskList() {
     return () => window.clearTimeout(timeout);
   }, []);
 
-  const childTasks = tasks.filter((task) => task.assignedTo === "Child 1");
+  const childTasks = tasks.filter((task) => task.assignedTo === selectedChild);
 
   function handleCompleteTask(taskId: number) {
     const updatedTasks = tasks.map((task) =>
@@ -65,6 +69,12 @@ export default function ChildTaskList() {
               {task.status === "completed" && (
                 <span className="mt-3 inline-block text-sm font-medium text-green-600">
                   Waiting for parent approval
+                </span>
+              )}
+
+              {task.status === "approved" && (
+                <span className="mt-3 inline-block text-sm font-medium text-[#8B7DBE]">
+                  Approved ✓
                 </span>
               )}
             </div>

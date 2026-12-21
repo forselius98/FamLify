@@ -1,8 +1,40 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { getTasks } from "@/lib/storage";
+import type { Task } from "@/types";
 import WalletConnect from "../wallet/WalletConnect";
 import TaskApproval from "./TaskApproval";
 import ParentSidebar from "./ParentSidebar";
 
 export default function ParentDashboard() {
+  const [tasks, setTasks] = useState<Task[]>([]);
+
+  useEffect(() => {
+    const updateTasks = () => {
+      setTasks(getTasks());
+    };
+
+    updateTasks();
+
+    window.addEventListener("tasksUpdated", updateTasks);
+
+    return () => {
+      window.removeEventListener("tasksUpdated", updateTasks);
+    };
+  }, []);
+
+  const completedTasks = tasks.filter(
+    (task) => task.status === "approved",
+  ).length;
+
+  const pendingApprovals = tasks.filter(
+    (task) => task.status === "completed",
+  ).length;
+
+  const totalPoints = tasks
+    .filter((task) => task.status === "approved")
+    .reduce((sum, task) => sum + task.points, 0);
   return (
     <div className="min-h-screen bg-[#F8F7F4] md:flex">
       <ParentSidebar />
@@ -35,9 +67,9 @@ export default function ParentDashboard() {
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             {[
               { label: "Activities today", value: "4" },
-              { label: "Tasks completed", value: "8" },
-              { label: "Family points", value: "250" },
-              { label: "Pending approvals", value: "2" },
+              { label: "Tasks completed", value: completedTasks },
+              { label: "Family points", value: totalPoints },
+              { label: "Pending approvals", value: pendingApprovals },
             ].map((item) => (
               <div
                 key={item.label}
@@ -65,34 +97,34 @@ export default function ParentDashboard() {
           </div>
 
           <div className="bg-white rounded-2xl border border-[#EAE7EF] overflow-hidden">
-            {[
-              { task: "Clean your room", person: "Child 1", status: "Pending" },
-              {
-                task: "Take out the trash",
-                person: "Child 2",
-                status: "Completed",
-              },
-              {
-                task: "Set the dinner table",
-                person: "Child 2",
-                status: "Pending approval",
-              },
-            ].map((item) => (
-              <div
-                key={item.task}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 border-b border-[#EAE7EF] last:border-0"
-              >
-                <div>
-                  <p className="font-medium text-[#344054]">{item.task}</p>
+            {tasks.map((task) => {
+              const item = {
+                task: task.title,
+                person: task.assignedTo,
+                status:
+                  task.status === "pending"
+                    ? "Pending"
+                    : task.status === "completed"
+                    ? "Pending approval"
+                    : "Approved",
+              };
 
-                  <p className="text-sm text-[#98A2B3] mt-1">{item.person}</p>
+              return (
+                <div
+                  key={task.id}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 border-b border-[#EAE7EF] last:border-0"
+                >
+                  <div>
+                    <p className="font-medium text-[#344054]">{item.task}</p>
+                    <p className="text-sm text-[#98A2B3] mt-1">{item.person}</p>
+                  </div>
+
+                  <span className="text-sm text-[#667085] bg-[#F8F7F4] px-3 py-1 rounded-full w-fit">
+                    {item.status}
+                  </span>
                 </div>
-
-                <span className="text-sm text-[#667085] bg-[#F8F7F4] px-3 py-1 rounded-full w-fit">
-                  {item.status}
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
         <TaskApproval />

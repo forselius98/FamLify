@@ -12,4 +12,15 @@ export const FAMILY_POINTS_ABI = [
     ],
     outputs: [],
   },
+  {
+    type: "function",
+    name: "getPoints",
+    stateMutability: "view",
+    inputs: [
+      { name: "childId", type: "bytes32" },
+    ],
+    outputs: [
+      { name: "", type: "uint256" },
+    ],
+  },
 ] as const;

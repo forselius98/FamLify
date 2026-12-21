@@ -32,15 +32,19 @@ type Activity = {
 };
 type CalendarViewProps = {
   role?: "parent" | "child";
+  selectedChild?: string;
 };
-export default function CalendarView({ role }: CalendarViewProps) {
+export default function CalendarView({
+  role,
+  selectedChild = "Child 1",
+}: CalendarViewProps) {
   const [activities, setActivities] = useState<Activity[]>([
     {
       title: "Football practice",
       time: "16:00",
       person: "Child 1",
       day: 0,
-      color: "bg-[#E7F3ED]",
+      color: "bg-[#DCEAF7]",
     },
     {
       title: "Doctor appointment",
@@ -158,7 +162,14 @@ export default function CalendarView({ role }: CalendarViewProps) {
       time: newEventTime,
       person: newEventPerson,
       day: selectedDay,
-      color: "bg-[#EDE9F7]",
+      color:
+        newEventPerson === "Child 1"
+          ? "bg-[#DCEAF7]"
+          : newEventPerson === "Parent"
+          ? "bg-[#EDE9F7]"
+          : newEventPerson === "Child 2"
+          ? "bg-[#FCEEDC]"
+          : "bg-[#DCEAF7]",
     };
 
     setActivities((current: Activity[]) => [...current, newEvent]);
@@ -168,13 +179,21 @@ export default function CalendarView({ role }: CalendarViewProps) {
     setShowEventForm(false);
   }
 
-  const selectedActivities = activities.filter(
-    (activity: Activity) =>
-      activity.day === selectedDay &&
-      (selectedMember === "All" ||
-        activity.person === selectedMember ||
-        activity.person === "Everyone"),
-  );
+  const selectedActivities = activities.filter((activity) => {
+    if (activity.day !== selectedDay) return false;
+
+    if (role === "child") {
+      return (
+        activity.person === selectedChild || activity.person === "Everyone"
+      );
+    }
+
+    return (
+      selectedMember === "All" ||
+      activity.person === selectedMember ||
+      activity.person === "Everyone"
+    );
+  });
 
   return (
     <div className="min-h-screen bg-[#F8F7F4] md:flex">
@@ -267,67 +286,96 @@ export default function CalendarView({ role }: CalendarViewProps) {
           </div>
         </section>
 
-        {/** Create event button */}
-        <div className="flex justify-end mb-4">
-          <button
-            onClick={() => setShowEventForm(true)}
-            className="px-5 py-3 rounded-xl bg-[#8B7DBE] text-white font-medium hover:bg-[#7667A8]"
-          >
-            + Create event
-          </button>
+        {role === "parent" && (
+          <>
+            {/** Create event button */}
+            <div className="flex justify-end mb-4">
+              <button
+                onClick={() => setShowEventForm(true)}
+                className="px-5 py-3 rounded-xl bg-[#8B7DBE] text-white font-medium hover:bg-[#7667A8]"
+              >
+                + Create event
+              </button>
+            </div>
+
+            {showEventForm && (
+              <div className="bg-white rounded-2xl border border-[#EAE7EF] p-6 mb-6">
+                <h2 className="text-lg font-semibold text-[#344054] mb-4">
+                  Create new event
+                </h2>
+
+                <div className="space-y-4">
+                  <input
+                    type="text"
+                    placeholder="Event title"
+                    value={newEventTitle}
+                    onChange={(e) => setNewEventTitle(e.target.value)}
+                    className="w-full border border-[#EAE7EF] rounded-xl p-3"
+                  />
+
+                  <input
+                    type="time"
+                    value={newEventTime}
+                    onChange={(e) => setEventTime(e.target.value)}
+                    className="w-full border border-[#EAE7EF] rounded-xl p-3"
+                  />
+
+                  <select
+                    value={newEventPerson}
+                    onChange={(e) =>
+                      setEventPerson(e.target.value as FamilyMember)
+                    }
+                    className="w-full border border-[#EAE7EF] rounded"
+                  >
+                    <option value="Parent">Parent</option>
+                    <option value="Child 1">Child 1</option>
+                    <option value="Child 2">Child 2</option>
+                    <option value="Everyone">Everyone</option>
+                  </select>
+
+                  <div className="flex gap-3">
+                    <button
+                      onClick={addEvent}
+                      className="px-5 py-3 rounded-xl bg-[#8B7DBE] text-white font-medium"
+                    >
+                      Save event
+                    </button>
+
+                    <button
+                      onClick={() => setShowEventForm(false)}
+                      className="px-5 py-3 rounded-xl bg-[#F8F7F4] text-[#667085]"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        <div className="mb-5 flex flex-wrap gap-4 text-sm text-[#667085]">
+          <span className="flex items-center gap-2">
+            <span className="h-3 w-3 rounded-full bg-[#DCEAF7]" />
+            Child 1
+          </span>
+
+          <span className="flex items-center gap-2">
+            <span className="h-3 w-3 rounded-full bg-[#EDE9F7]" />
+            Parent
+          </span>
+
+          <span className="flex items-center gap-2">
+            <span className="h-3 w-3 rounded-full bg-[#FCEEDC]" />
+            Child 2
+          </span>
+
+          <span className="flex items-center gap-2">
+            <span className="h-3 w-3 rounded-full bg-[#DCEAF7]" />
+            Everyone
+          </span>
         </div>
 
-        {showEventForm && (
-          <div className="bg-white rounded-2xl border border-[#EAE7EF] p-6 mb-6">
-            <h2 className="text-lg font-semibold text-[#344054] mb-4">
-              Create new event
-            </h2>
-
-            <div className="space-y-4">
-              <input
-                type="text"
-                placeholder="Event title"
-                value={newEventTitle}
-                onChange={(e) => setNewEventTitle(e.target.value)}
-                className="w-full border border-[#EAE7EF] rounded-xl p-3"
-              />
-
-              <input
-                type="time"
-                value={newEventTime}
-                onChange={(e) => setEventTime(e.target.value)}
-                className="w-full border border-[#EAE7EF] rounded-xl p-3"
-              />
-
-              <select
-                value={newEventPerson}
-                onChange={(e) => setEventPerson(e.target.value as FamilyMember)}
-                className="w-full border border-[#EAE7EF] rounded"
-              >
-                <option value="Parent">Parent</option>
-                <option value="Child 1">Child 1</option>
-                <option value="Child 2">Child 2</option>
-                <option value="Everyone">Everyone</option>
-              </select>
-
-              <div className="flex gap-3">
-                <button
-                  onClick={addEvent}
-                  className="px-5 py-3 rounded-xl bg-[#8B7DBE] text-white font-medium"
-                >
-                  Save event
-                </button>
-
-                <button
-                  onClick={() => setShowEventForm(false)}
-                  className="px-5 py-3 rounded-xl bg-[#F8F7F4] text-[#667085]"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
         {/* Activities */}
         <section className="mt-8">
           <h2 className="text-lg font-semibold text-[#344054] mb-4">

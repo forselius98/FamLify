@@ -4,7 +4,7 @@ import { keccak256, stringToHex } from "viem";
 import { FAMILY_POINTS_ADDRESS, FAMILY_POINTS_ABI } from "@/lib/familyPoints";
 import { useEffect } from "react";
 import { getTasks, saveTasks } from "@/lib/storage";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Task } from "@/types";
 
 export default function TaskApproval() {
@@ -18,6 +18,7 @@ export default function TaskApproval() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [isApproving, setIsApproving] = useState(false);
+  const approvalLock = useRef(false);
 
   useEffect(() => {
     const savedTasks = getTasks();
@@ -60,7 +61,14 @@ export default function TaskApproval() {
   async function handleApproveTask(taskId: number) {
     const task = tasks.find((item) => item.id === taskId);
 
-    if (!task || !address || !isConnected) {
+    if (!task || task.status !== "completed" || approvalLock.current) {
+      return;
+    }
+
+    approvalLock.current = true;
+
+    if (!address || !isConnected) {
+      approvalLock.current = false;
       alert("Connect your wallet first.");
       return;
     }
@@ -101,6 +109,7 @@ export default function TaskApproval() {
       alert("Could not award points. Please try again.");
     } finally {
       setIsApproving(false);
+      approvalLock.current = false;
     }
   }
 
