@@ -7,8 +7,21 @@ import WalletConnect from "../wallet/WalletConnect";
 import TaskApproval from "./TaskApproval";
 import ParentSidebar from "./ParentSidebar";
 
+type Activity = {
+  title: string;
+  time: string;
+  person: "Parent" | "Child 1" | "Child 2" | "Everyone";
+  day: number;
+  color: string;
+};
+
 export default function ParentDashboard() {
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [activities, setActivities] = useState<Activity[]>([]);
+
+  const visibleTasks = tasks
+    .filter((task) => task.status !== "approved")
+    .slice(0, 5);
 
   useEffect(() => {
     const updateTasks = () => {
@@ -24,6 +37,24 @@ export default function ParentDashboard() {
     };
   }, []);
 
+  useEffect(() => {
+    const updateActivities = () => {
+      const savedActivities = localStorage.getItem("famlify-activities");
+
+      setActivities(
+        savedActivities ? (JSON.parse(savedActivities) as Activity[]) : [],
+      );
+    };
+
+    updateActivities();
+
+    window.addEventListener("activitiesUpdated", updateActivities);
+
+    return () => {
+      window.removeEventListener("activitiesUpdated", updateActivities);
+    };
+  }, []);
+
   const completedTasks = tasks.filter(
     (task) => task.status === "approved",
   ).length;
@@ -35,6 +66,11 @@ export default function ParentDashboard() {
   const totalPoints = tasks
     .filter((task) => task.status === "approved")
     .reduce((sum, task) => sum + task.points, 0);
+
+  const todayActivitiesCount = activities.filter(
+    (activity) => activity.day === (new Date().getDay() + 6) % 7,
+  ).length;
+
   return (
     <div className="min-h-screen bg-[#F8F7F4] md:flex">
       <ParentSidebar />
@@ -66,7 +102,7 @@ export default function ParentDashboard() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             {[
-              { label: "Activities today", value: "4" },
+              { label: "Activities today", value: todayActivitiesCount },
               { label: "Tasks completed", value: completedTasks },
               { label: "Family points", value: totalPoints },
               { label: "Pending approvals", value: pendingApprovals },
@@ -97,7 +133,7 @@ export default function ParentDashboard() {
           </div>
 
           <div className="bg-white rounded-2xl border border-[#EAE7EF] overflow-hidden">
-            {tasks.map((task) => {
+            {visibleTasks.map((task) => {
               const item = {
                 task: task.title,
                 person: task.assignedTo,

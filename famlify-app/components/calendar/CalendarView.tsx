@@ -99,8 +99,21 @@ export default function CalendarView({
       const savedActivities = localStorage.getItem("famlify-activities");
 
       if (savedActivities) {
+        const loadedActivities = JSON.parse(savedActivities) as Activity[];
+
+        const correctedActivities = loadedActivities.map((activity) => ({
+          ...activity,
+          color:
+            activity.person === "Child 1"
+              ? "bg-[#DCEAF7]"
+              : activity.person === "Parent"
+              ? "bg-[#EDE9F7]"
+              : activity.person === "Child 2"
+              ? "bg-[#FCEEDC]"
+              : "bg-[#E7F3ED]",
+        }));
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setActivities(JSON.parse(savedActivities) as Activity[]);
+        setActivities(correctedActivities);
       }
     } catch {
       console.error("Could not load saved activities");
@@ -169,7 +182,7 @@ export default function CalendarView({
           ? "bg-[#EDE9F7]"
           : newEventPerson === "Child 2"
           ? "bg-[#FCEEDC]"
-          : "bg-[#DCEAF7]",
+          : "bg-[#E7F3ED]",
     };
 
     setActivities((current: Activity[]) => [...current, newEvent]);
@@ -371,7 +384,7 @@ export default function CalendarView({
           </span>
 
           <span className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-full bg-[#DCEAF7]" />
+            <span className="h-3 w-3 rounded-full bg-[#E7F3ED]" />
             Everyone
           </span>
         </div>

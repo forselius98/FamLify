@@ -1,23 +1,26 @@
 "use client";
+
 import { useAccount, usePublicClient, useWriteContract } from "wagmi";
 import { keccak256, stringToHex } from "viem";
 import { FAMILY_POINTS_ADDRESS, FAMILY_POINTS_ABI } from "@/lib/familyPoints";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getTasks, saveTasks } from "@/lib/storage";
-import { useRef, useState } from "react";
 import type { Task } from "@/types";
 
 export default function TaskApproval() {
   const { address, isConnected, chainId } = useAccount();
   const publicClient = usePublicClient();
   const { writeContractAsync, isPending } = useWriteContract();
+
   const [showForm, setShowForm] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   const [taskName, setTaskName] = useState("");
   const [assignedTo, setAssingnedTo] = useState("Child 1");
   const [points, setPoints] = useState("10");
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [isApproving, setIsApproving] = useState(false);
+
   const approvalLock = useRef(false);
 
   useEffect(() => {
@@ -31,14 +34,12 @@ export default function TaskApproval() {
     return () => window.clearTimeout(timeout);
   }, []);
 
-  // Save tasks
   useEffect(() => {
     if (!isLoaded) return;
-
     saveTasks(tasks);
   }, [tasks, isLoaded]);
 
-  //Create new tasks
+  // Create new tasks
   function handleAddTask() {
     if (!taskName.trim() || Number(points) <= 0) return;
 
@@ -57,7 +58,7 @@ export default function TaskApproval() {
     setShowForm(false);
   }
 
-  //Approvel from parent function
+  // Approval from parent
   async function handleApproveTask(taskId: number) {
     const task = tasks.find((item) => item.id === taskId);
 
@@ -65,10 +66,7 @@ export default function TaskApproval() {
       return;
     }
 
-    approvalLock.current = true;
-
     if (!address || !isConnected) {
-      approvalLock.current = false;
       alert("Connect your wallet first.");
       return;
     }
@@ -79,6 +77,8 @@ export default function TaskApproval() {
     }
 
     if (!publicClient) return;
+
+    approvalLock.current = true;
 
     try {
       setIsApproving(true);
@@ -113,6 +113,10 @@ export default function TaskApproval() {
     }
   }
 
+  const activeTasks = tasks.filter((task) => task.status !== "approved");
+
+  const approvedTasks = tasks.filter((task) => task.status === "approved");
+
   return (
     <section className="mt-10">
       <div className="flex items-center justify-between mb-4">
@@ -125,6 +129,7 @@ export default function TaskApproval() {
           + Add task
         </button>
       </div>
+
       {showForm && (
         <form className="mb-5 rounded-2xl border border-[#EAE7EF] bg-white p-5 space-y-4">
           <div>
@@ -138,6 +143,7 @@ export default function TaskApproval() {
               className="w-full rounded-xl border border-[#EAE7EF] p-3 text-sm"
             />
           </div>
+
           <div>
             <label className="mb-1 block text-sm font-medium text-[#344054]">
               Assign to
@@ -145,12 +151,13 @@ export default function TaskApproval() {
             <select
               value={assignedTo}
               onChange={(e) => setAssingnedTo(e.target.value)}
-              className="w-full rounded-xl border border-[#EAE7EF] p-3 text-sm"
+              className="w-full rounded-xl border border-[#EAE7EF] bg-white p-3 text-sm"
             >
               <option>Child 1</option>
               <option>Child 2</option>
             </select>
           </div>
+
           <div>
             <label className="mb-1 block text-sm font-medium text-[#344054]">
               Points
@@ -160,7 +167,7 @@ export default function TaskApproval() {
               min="1"
               value={points}
               onChange={(e) => setPoints(e.target.value)}
-              className="w-full rounded-xl border border-[#EAE7EF]"
+              className="w-full rounded-xl border border-[#EAE7EF] p-3 text-sm"
             />
           </div>
 
@@ -171,6 +178,7 @@ export default function TaskApproval() {
           >
             Close
           </button>
+
           <button
             type="button"
             onClick={handleAddTask}
@@ -181,49 +189,97 @@ export default function TaskApproval() {
         </form>
       )}
 
-      {tasks.length > 0 && (
-        <div className="mb-5 space-y-3">
-          {tasks.map((task) => (
-            <div
-              key={task.id}
-              className="flex items-center justify-between rounded-xl border border-[#EAE7EF] bg-white p-4"
-            >
-              <div>
-                <p className="font-medium text-[#344054]">{task.title}</p>
-                <p className="text-sm text-[#667085]">
-                  {task.assignedTo} · {task.points} points
-                </p>
-              </div>
-              {task.status === "pending" && (
-                <span className="rounded-full bg-[#F8F7F4] px-3 py-1 text-sm text-[#667085]">
-                  Pending
-                </span>
-              )}
+      {/* Active Tasks */}
+      <div className="mb-6">
+        <h3 className="mb-3 font-semibold text-[#344054]">
+          Active Tasks ({activeTasks.length})
+        </h3>
 
-              {task.status === "completed" && (
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-green-600">Completed</span>
-                  <button
-                    disabled={isApproving || isPending}
-                    onClick={() => handleApproveTask(task.id)}
-                    className="rounded-xl bg-[#8B7DBE] px-3 py-2 text-sm text-white hover:bg-[#7869AA]"
-                  >
-                    {isApproving ? "Processing..." : "Approve"}
-                  </button>
+        {activeTasks.length === 0 ? (
+          <div className="rounded-xl border border-[#EAE7EF] bg-white p-4">
+            <p className="text-sm text-[#667085]">No active tasks.</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {activeTasks.map((task) => (
+              <div
+                key={task.id}
+                className="flex items-center justify-between rounded-xl border border-[#EAE7EF] bg-white p-4"
+              >
+                <div>
+                  <p className="font-medium text-[#344054]">{task.title}</p>
+                  <p className="text-sm text-[#667085]">
+                    {task.assignedTo} · {task.points} points
+                  </p>
                 </div>
-              )}
 
-              {task.status === "approved" && (
-                <span className="text-sm font-medium text-green-600">
-                  Approved
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
+                {task.status === "pending" && (
+                  <span className="rounded-full bg-[#F8F7F4] px-3 py-1 text-sm text-[#667085]">
+                    Pending
+                  </span>
+                )}
 
-      <div className="rounded-2xl border border-[#EAE7EF] bg-white p-5">
+                {task.status === "completed" && (
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-green-600">Completed</span>
+                    <button
+                      disabled={isApproving || isPending}
+                      onClick={() => handleApproveTask(task.id)}
+                      className="rounded-xl bg-[#8B7DBE] px-3 py-2 text-sm text-white hover:bg-[#7869AA]"
+                    >
+                      {isApproving ? "Processing..." : "Approve"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Task History */}
+      <div className="rounded-2xl border border-[#EAE7EF] bg-white p-4">
+        <button
+          onClick={() => setShowHistory(!showHistory)}
+          className="flex w-full items-center justify-between text-left"
+        >
+          <span className="font-semibold text-[#344054]">
+            Task History ({approvedTasks.length})
+          </span>
+
+          <span className="text-sm text-[#8B7DBE]">
+            {showHistory ? "Hide" : "Show"}
+          </span>
+        </button>
+
+        {showHistory && (
+          <div className="mt-4 space-y-3">
+            {approvedTasks.length === 0 ? (
+              <p className="text-sm text-[#667085]">No approved tasks yet.</p>
+            ) : (
+              approvedTasks.map((task) => (
+                <div
+                  key={task.id}
+                  className="flex items-center justify-between rounded-xl border border-[#EAE7EF] p-4"
+                >
+                  <div>
+                    <p className="font-medium text-[#344054]">{task.title}</p>
+                    <p className="text-sm text-[#667085]">
+                      {task.assignedTo} · {task.points} points
+                    </p>
+                  </div>
+
+                  <span className="text-sm font-medium text-green-600">
+                    Approved
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="mt-5 rounded-2xl border border-[#EAE7EF] bg-white p-5">
         <p className="text-sm text-[#667085]">
           Create and assign tasks to your family members.
         </p>
