@@ -21,7 +21,7 @@ export default function Home() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl w-full">
         {/**Parent profile */}
         <Link
-          href={"/parent"} //palce the link to the parent profile
+          href={"/parent/login"} //palce the link to the parent profile
           className="bg-white rounded-3xl p-8 shadow-sm border border-[#E8E5EF]hover:shadow-lg hover:-translate-y-1 transition-all text-center"
         >
           <div className="text-5xl mb-5">🧑‍🧑‍🧒</div>

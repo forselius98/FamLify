@@ -13,6 +13,23 @@ export const FAMILY_POINTS_ABI = [
     outputs: [],
   },
   {
+  type: "function",
+  name: "PARENT_ROLE",
+  stateMutability: "view",
+  inputs: [],
+  outputs: [{ name: "", type: "bytes32" }],
+},
+{
+  type: "function",
+  name: "hasRole",
+  stateMutability: "view",
+  inputs: [
+    { name: "role", type: "bytes32" },
+    { name: "account", type: "address" },
+  ],
+  outputs: [{ name: "", type: "bool" }],
+},
+  {
     type: "function",
     name: "getPoints",
     stateMutability: "view",
